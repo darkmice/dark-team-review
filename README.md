@@ -1,6 +1,6 @@
-# dark-team-review
+# Dark Tribunal
 
-一个面向所有支持或兼容 `SKILL.md` 机制 Agent 的风险分级对抗审查 Skill。
+**Dark Tribunal（暗黑裁决庭）**是一个面向所有支持或兼容 `SKILL.md` 机制 Agent 的风险分级对抗审查 Skill。
 
 它保留需求、项目管理、设计、前后端正反方、QA、技术裁决和体验验证十个视角，但不再要求每个任务机械走完十个角色。Skill 会根据任务影响面选择 `Lite`、`Standard` 或 `Strict` 模式，只启用相关视角，并要求结论建立在真实代码、测试或运行证据上。
 
@@ -44,31 +44,33 @@
 Claude Code：
 
 ```bash
-git clone https://github.com/darkmice/dark-team-review.git ~/.claude/skills/team-review
+git clone https://github.com/darkmice/dark-team-review.git ~/.claude/skills/dark-tribunal
 ```
 
 Codex：
 
 ```bash
-git clone https://github.com/darkmice/dark-team-review.git ~/.codex/skills/team-review
+git clone https://github.com/darkmice/dark-team-review.git ~/.codex/skills/dark-tribunal
 ```
 
-其他支持 `SKILL.md` 的 Agent：将仓库克隆或复制到该 Agent 的 Skill 发现目录，并确保目录名为 `team-review`。具体目录和刷新方式以对应 Agent 的当前文档为准。
+其他支持 `SKILL.md` 的 Agent：将仓库克隆或复制到该 Agent 的 Skill 发现目录，并确保目录名为 `dark-tribunal`。具体目录和刷新方式以对应 Agent 的当前文档为准。
 
 安装后新建或刷新 Agent 会话，可通过以下表达触发：
 
+- 「用 Dark Tribunal 审查这个功能」
+- 「启动暗黑裁决庭」
 - 「按团队审查流程实现这个功能」
 - 「用十方协作检查这次改动」
 - 「做一次正反方对抗审查」
 - 「用 team review 修复这个 Bug」
 - 「按严格代码审查和全链路质量保障执行」
 
-在支持 Skill 命令的 Agent 中，也可以使用 `/team-review`。
+在支持 Skill 命令的 Agent 中，也可以使用 `/dark-tribunal`。旧的 `team review` 表达仍作为兼容触发词保留。
 
 ## 使用示例
 
 ```text
-你：用 team review 修复用户登录偶发失败的问题。
+你：用 Dark Tribunal 修复用户登录偶发失败的问题。
 
 Agent：
 1. 读取仓库规范、真实日志、鉴权调用链和相关测试；
