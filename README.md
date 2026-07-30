@@ -1,34 +1,97 @@
 # dark-team-review
 
-> 十方对抗审查协作流程 Claude Code Skill — 用十个角色（需求 / PM / 设计 / 前后端正反方 / QA / Arbiter / 体验方）的对抗与互审完成任务交付。
+一个面向 Claude Code 的风险分级对抗审查 Skill。
 
-每次任务必须有十个角色参与对抗审查。**正反方对抗** + **PM/Arbiter 双裁决** + **QA/体验方双验收** 是质量底线。诚实高于一切——发现问题必须说出来，沉默比 bug 更危险。
+它保留需求、项目管理、设计、前后端正反方、QA、技术裁决和体验验证十个视角，但不再要求每个任务机械走完十个角色。Skill 会根据任务影响面选择 `Lite`、`Standard` 或 `Strict` 模式，只启用相关视角，并要求结论建立在真实代码、测试或运行证据上。
 
-## 功能特性
+## 解决什么问题
 
-- **10 大角色明确分工**：从需求挖掘到体验走查，覆盖完整交付链路
-- **PM ⇄ Arbiter 双裁决机制**：项目交付与产品愿景分离，冲突时升级到用户拍板
-- **17 步强制执行流程**：从立项到验收，每一步都有明确归属
-- **反方 5 轮强制审查**：逻辑 / 边界 / 架构 / 安全 / 性能，每轮独立输出，不可合并跳过
-- **P0 / P1 / P2 三级严重度**：严格的修复闭环规则
-- **QA + 体验方双验收**：功能正确性 + 真实 UX 双重把关
+- 防止实现者只验证自己的正常路径；
+- 防止把任务描述、提交说明或“测试已启动”误当成完成证据；
+- 为普通功能和高风险改动提供不同强度的审查；
+- 统一实现、对抗审查、修复复审、QA 和体验验收；
+- 允许诚实报告“未发现问题”，避免为了走流程制造伪缺陷。
+
+## 三种模式
+
+| 模式 | 适用场景 | 最小流程 |
+|---|---|---|
+| **Lite** | 文档、配置、小型低风险修复、局部样式 | 目标 → 实现 → 对应审查 → 定向验证 |
+| **Standard** | 普通功能、跨文件 Bug、重构、API 或交互变化 | 问题与范围 → 方案 → 实现 → 相关审查 → 修复复审 → QA |
+| **Strict** | 鉴权、权限、隐私、资金、数据迁移、并发、破坏性操作、生产发布 | Standard + 独立审查优先 + 专项验证 + 必要裁决 |
+
+默认使用能覆盖风险的最低模式。无关视角标记为 `N/A`，不会要求纯后端任务等待 UI Designer 或 Frontend Reviewer。
+
+## 十个评审视角
+
+1. Visionary：问题、影响面、成功标准；
+2. Project Manager：范围、依赖、顺序、完成状态；
+3. UI Designer：结构、状态、响应式和无障碍；
+4. Frontend Builder：前端方案与实现；
+5. Frontend Reviewer：前端逻辑、契约、体验和回归；
+6. Backend Builder：服务端、数据和接口实现；
+7. Backend Reviewer：正确性、安全、隔离、并发和资源；
+8. QA Engineer：正常、异常、边界和回归验证；
+9. Technical Arbiter：重大技术分歧和高残余风险；
+10. Experience Tester：真实用户路径、反馈和恢复。
+
+这些默认是十个评审视角，不自动等于十个独立 Agent。只有运行环境支持且已获授权时，才使用隔离上下文的独立 Agent；否则会明确说明是同一 Agent 的多视角检查。
 
 ## 安装
 
-### 方式一：直接克隆到 Claude skills 目录（推荐）
+### 直接克隆
 
 ```bash
 git clone https://github.com/darkmice/dark-team-review.git ~/.claude/skills/team-review
 ```
 
-### 方式二：手动下载
+重启 Claude Code 后，可通过以下表达触发：
 
-1. 下载本仓库 zip 包并解压
-2. 将解压后的目录重命名为 `team-review`
-3. 移动到 `~/.claude/skills/team-review/`
+- 「按团队审查流程实现这个功能」
+- 「用十方协作检查这次改动」
+- 「做一次正反方对抗审查」
+- 「用 team review 修复这个 Bug」
+- 「按严格代码审查和全链路质量保障执行」
 
-```bash
-~/.claude/skills/team-review/
+也可以在支持 Skill 命令的环境中使用 `/team-review`。
+
+## 使用示例
+
+```text
+你：用 team review 修复用户登录偶发失败的问题。
+
+Claude：
+1. 读取仓库规范、真实日志、鉴权调用链和相关测试；
+2. 因涉及鉴权选择 Strict；
+3. 定义成功标准和不做项；
+4. 修复后端或客户端真实根因；
+5. 从 token 签发、转发、解析、过期边界和用户隔离检查；
+6. 运行定向测试与必要回归；
+7. 报告修改、审查发现、验证证据和残余风险。
+```
+
+如果某个审查维度没有发现问题，会明确报告检查范围和证据，而不是为了满足角色流程编造缺陷。
+
+最终总结会在正文后另起一行以 `—— dark` 落款；用户当次指定其他署名时，以当次要求为准。
+
+## 发现格式
+
+```text
+[文件:行号] 标题
+严重度：Blocker | High | Medium | Low
+置信度：High | Medium | Low
+证据：可复核的代码、日志、测试或复现路径
+影响：触发条件与后果
+建议：最小可行修复或需要的决策
+```
+
+需求范围使用 `Must / Should / Won't`，不与缺陷严重度混用。
+
+## 目录结构
+
+```text
+.
+├── README.md
 ├── SKILL.md
 └── references/
     ├── visionary-pm.md
@@ -37,83 +100,11 @@ git clone https://github.com/darkmice/dark-team-review.git ~/.claude/skills/team
     └── quality-arbiter.md
 ```
 
-### 方式三：作为子模块嵌入现有 skills 仓库
-
-```bash
-cd ~/.claude/skills
-git submodule add https://github.com/darkmice/dark-team-review.git team-review
-```
-
-## 验证安装
-
-安装完成后，重启 Claude Code，输入以下任一关键词应能触发该 skill：
-
-- 「按团队审查流程做这个功能」
-- 「十方协作开发」
-- 「正反方对抗审查」
-- 「team review」
-- 「多角色协作开发」
-- 「需要严格代码审查」
-- 「全链路质量保障」
-
-或者在 Claude Code 中直接执行 `/team-review` 调起。
-
-## 使用示例
-
-```
-你: 帮我用十方协作流程实现用户登录功能
-
-Claude: [自动加载 team-review skill]
-       1. Visionary 输出问题定义...
-       2. PM 立项评估（工作量 M / 优先级 P0 / 范围：必做登录、最好做记住我、不做 SSO）...
-       3. UI Designer 输出设计方案...
-       ...
-       10. 后端正方提交代码 → 后端反方启动 5 轮审查
-           ### 第 1 轮：逻辑正确性
-           - [auth.ts:42] token 过期判断使用 < 而非 <=，可能在边界时间触发认证失败 (P1)
-           ...
-```
-
-## 目录结构
-
-```
-.
-├── README.md                              # 本文件
-├── SKILL.md                               # 核心流程：执行顺序、5 轮审查、PM/Arbiter 边界、团队灵魂
-└── references/
-    ├── visionary-pm.md                    # 需求创造师 + 项目经理详细要求
-    ├── design-frontend.md                 # UI 设计师 + 前端正反方详细要求
-    ├── backend.md                         # 后端正反方详细要求
-    └── quality-arbiter.md                 # QA + Arbiter + 体验方详细要求
-```
-
-## 核心规则速览
-
-### 反方 5 轮强制审查
-
-| 轮次 | 维度 | 重点 |
-|------|------|------|
-| 第 1 轮 | 逻辑正确性 | 条件分支、循环边界、返回值、null/undefined |
-| 第 2 轮 | 边界与异常 | 空数组、超大输入、并发、网络失败、超时 |
-| 第 3 轮 | 架构与规范 | 项目架构风格、命名、文件/函数大小 |
-| 第 4 轮 | 安全与隔离 | 用户数据隔离、注入风险、API Key 硬编码 |
-| 第 5 轮 | 性能与资源 | 内存泄漏、定时器清理、复杂度、缓存策略 |
-
-### 严重程度处理规则
-
-- **P0（阻塞）**：必须修复才能通过
-- **P1（重要）**：正方必须回应（修复或说明不修理由）
-- **P2（建议）**：可记录后续处理
-
-### PM vs Arbiter
-
-- **PM 拍板**：做不做、什么时候做、谁来做
-- **Arbiter 拍板**：怎么做、做到什么程度
-- **冲突时**：整理双方观点 → 用户裁决
-
-## 贡献
-
-欢迎提交 Issue 或 Pull Request 改进流程定义。
+- [SKILL.md](SKILL.md)：触发条件、风险模式、核心流程、证据要求和完成门槛；
+- [references/visionary-pm.md](references/visionary-pm.md)：问题定义、范围、依赖和决策边界；
+- [references/design-frontend.md](references/design-frontend.md)：UI 与前端实施、审查和验证；
+- [references/backend.md](references/backend.md)：后端、API、数据和安全审查；
+- [references/quality-arbiter.md](references/quality-arbiter.md)：QA、技术裁决和真实体验验证。
 
 ## License
 
