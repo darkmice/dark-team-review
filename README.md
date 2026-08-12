@@ -11,16 +11,19 @@
 - 为普通功能和高风险改动提供不同强度的审查；
 - 统一实现、对抗审查、修复复审、QA 和体验验收；
 - 允许诚实报告“未发现问题”，避免为了走流程制造伪缺陷。
+- 对跨端契约、错误码和批量迁移建立覆盖账本，用双向穷举和测试盲区审计证明完整性。
+- Standard / Strict 在同一次任务执行中至少完成两轮方法不同的审查，不等待用户再次触发；第二轮只要修改任何任务产物或工作区文件就继续关闭轮，不以轮数代替通过条件。
+- 默认发现问题后直接修复、复审和验证，不再要求用户回复“修复”；只读要求、高风险动作或真正的业务取舍除外。
 
 ## 三种模式
 
 | 模式 | 适用场景 | 最小流程 |
 |---|---|---|
-| **Lite** | 文档、配置、小型低风险修复、局部样式 | 目标 → 实现 → 对应审查 → 定向验证 |
-| **Standard** | 普通功能、跨文件 Bug、重构、API 或交互变化 | 问题与范围 → 方案 → 实现 → 相关审查 → 修复复审 → QA |
-| **Strict** | 鉴权、权限、隐私、资金、数据迁移、并发、破坏性操作、生产发布 | Standard + 独立审查优先 + 专项验证 + 必要裁决 |
+| **Lite** | 不影响 Agent/系统行为的纯说明文档、普通文案、代码注释或格式调整 | 目标 → 实现 → 1 轮对应审查 → 定向验证 |
+| **Standard** | 普通功能、跨文件 Bug、重构、API 或交互变化 | 问题与范围 → 方案 → 实现 → 至少 2 轮差异化审查 → 修复闭环 → QA |
+| **Strict** | 鉴权、权限、隐私、资金、数据迁移、并发、破坏性操作、生产发布 | Standard + 独立第二审优先 + 专项验证 + 必要裁决 |
 
-默认使用能覆盖风险的最低模式。无关视角标记为 `N/A`，不会要求纯后端任务等待 UI Designer 或 Frontend Reviewer。
+默认使用能覆盖风险的最低模式。任何可执行代码、运行时配置、依赖、构建、API、数据、交互行为，或 `SKILL.md`、prompt、policy、Agent 指令/配置变化，都至少使用 Standard 并执行双轮审查。无关视角标记为 `N/A`，不会要求纯后端任务等待 UI Designer 或 Frontend Reviewer。
 
 ## 十个评审视角
 
@@ -57,7 +60,7 @@ git clone https://github.com/darkmice/dark-team-review.git ~/.codex/skills/dark-
 
 安装后新建或刷新 Agent 会话，可通过以下表达触发：
 
-- 「用 Dark Tribunal 审查这个功能」
+- 「用 Dark Tribunal 审查并修复这个功能」
 - 「启动暗黑裁决庭」
 - 「按团队审查流程实现这个功能」
 - 「用十方协作检查这次改动」
@@ -66,6 +69,8 @@ git clone https://github.com/darkmice/dark-team-review.git ~/.codex/skills/dark-
 - 「按严格代码审查和全链路质量保障执行」
 
 在支持 Skill 命令的 Agent 中，也可以使用 `/dark-tribunal`。旧的 `team review` 表达仍作为兼容触发词保留。
+
+明确调用 Dark Tribunal 默认表示授权 Agent 在当前任务范围内直接修复发现的问题。只需要报告而不希望修改时，请说明“只读审查”或“不要修改”。普通的“review/audit”请求若没有调用 Dark Tribunal，也不会被自动扩展为写入授权。
 
 ## 使用示例
 
@@ -109,6 +114,7 @@ Agent：
     ├── visionary-pm.md
     ├── design-frontend.md
     ├── backend.md
+    ├── contract-migrations.md
     └── quality-arbiter.md
 ```
 
@@ -116,6 +122,7 @@ Agent：
 - [references/visionary-pm.md](references/visionary-pm.md)：问题定义、范围、依赖和决策边界；
 - [references/design-frontend.md](references/design-frontend.md)：UI 与前端实施、审查和验证；
 - [references/backend.md](references/backend.md)：后端、API、数据和安全审查；
+- [references/contract-migrations.md](references/contract-migrations.md)：契约迁移、调用形态穷举、测试盲区和批量改动复验；
 - [references/quality-arbiter.md](references/quality-arbiter.md)：QA、技术裁决和真实体验验证。
 
 ## License
