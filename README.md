@@ -12,6 +12,7 @@
 - 统一实现、对抗审查、修复复审、QA 和体验验收；
 - 允许诚实报告“未发现问题”，避免为了走流程制造伪缺陷。
 - 对跨端契约、错误码和批量迁移建立覆盖账本，用双向穷举和测试盲区审计证明完整性。
+- Standard / Strict 会先建立“项目属性账本”，识别 i18n、无障碍、主题、鉴权、多租户、SSR、离线缓存、可观测性和代码生成等横切约束，再把受影响属性带入两轮审查。
 - Standard / Strict 在同一次任务执行中至少完成两轮方法不同的审查，不等待用户再次触发；第二轮只要修改任何任务产物或工作区文件就继续关闭轮，不以轮数代替通过条件。
 - 默认发现问题后直接修复、复审和验证，不再要求用户回复“修复”；只读要求、高风险动作或真正的业务取舍除外。
 
@@ -82,9 +83,10 @@ Agent：
 2. 因涉及鉴权选择 Strict；
 3. 定义成功标准和不做项；
 4. 修复后端或客户端真实根因；
-5. 从 token 签发、转发、解析、过期边界和用户隔离检查；
-6. 运行定向测试与必要回归；
-7. 报告修改、审查发现、验证证据和残余风险。
+5. 建立项目属性账本，确认鉴权、多租户、i18n 等属性与变更的关系；
+6. 从 token 签发、转发、解析、过期边界和用户隔离检查；
+7. 运行定向测试与必要回归；
+8. 报告修改、审查发现、验证证据和残余风险。
 ```
 
 如果某个审查维度没有发现问题，会明确报告检查范围和证据，而不是为了满足角色流程编造缺陷。
@@ -112,6 +114,7 @@ Agent：
 ├── SKILL.md
 └── references/
     ├── visionary-pm.md
+    ├── project-attributes.md
     ├── design-frontend.md
     ├── backend.md
     ├── contract-migrations.md
@@ -120,6 +123,7 @@ Agent：
 
 - [SKILL.md](SKILL.md)：触发条件、风险模式、核心流程、证据要求和完成门槛；
 - [references/visionary-pm.md](references/visionary-pm.md)：问题定义、范围、依赖和决策边界；
+- [references/project-attributes.md](references/project-attributes.md)：项目属性发现、属性账本，以及 i18n / l10n 强制核查矩阵；
 - [references/design-frontend.md](references/design-frontend.md)：UI 与前端实施、审查和验证；
 - [references/backend.md](references/backend.md)：后端、API、数据和安全审查；
 - [references/contract-migrations.md](references/contract-migrations.md)：契约迁移、调用形态穷举、测试盲区和批量改动复验；
