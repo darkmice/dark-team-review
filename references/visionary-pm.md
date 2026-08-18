@@ -55,6 +55,8 @@ depends_on：前置任务；没有则写 none
 
 “已派工”不是“已完成”。只有产物存在并通过验收，状态才能改为已完成。
 
+Standard / Strict 审查还要维护主 Skill 的全局待审队列。Project Manager 在每次修复后核对原始审查单元和问题 ID，不允许用“当前问题已修复”代替“整轮已完成”。跨前后端任务至少分别追踪 frontend、backend 和 shared-contract/integration，直到三者各自有终态证据。
+
 ### 风险
 
 只报告会影响方案、交付或验证的风险：
